@@ -1,0 +1,398 @@
+// Variables
+$primary-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+$primary-blue: #667eea;
+$primary-purple: #764ba2;
+$success-green: #38a169;
+$error-red: #e53e3e;
+$text-dark: #2d3748;
+$text-gray: #718096;
+
+// Base styles
+* {
+  scrollbar-width: none; /* Firefox */
+  -ms-overflow-style: none; /* IE/Edge */
+}
+
+::-webkit-scrollbar {
+  display: none;
+}
+
+body {
+  margin: 0;
+  padding: 0;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', sans-serif;
+  background-color: #f5f5f5;
+  overflow: hidden;
+  height: 100vh;
+  width: 100vw;
+}
+
+#root {
+  width: 100%;
+  height: 100vh;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+// Animations
+@keyframes spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+// Global transitions
+button, select, input, textarea {
+  transition: all 0.2s ease;
+}
+
+button:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.15);
+}
+
+button:active {
+  transform: translateY(0px);
+}
+
+select:focus, input:focus, textarea:focus {
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.3);
+}
+
+// App container
+.app-container {
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background: $primary-gradient;
+  overflow: hidden;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Roboto", sans-serif;
+}
+
+// Header styles
+.app-header {
+  padding: 16px 20px;
+  background: rgba(255, 255, 255, 0.95);
+  border-bottom: 1px solid rgba(0, 0, 0, 0.1);
+  backdrop-filter: blur(10px);
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+
+  .app-title {
+    margin: 0;
+    font-size: 20px;
+    font-weight: 600;
+    color: $text-dark;
+    text-align: center;
+  }
+
+  .status-indicator {
+    padding: 8px 12px;
+    border-radius: 8px;
+    margin-top: 8px;
+    text-align: center;
+    font-size: 12px;
+    font-weight: 500;
+
+    &.connected {
+      background-color: rgba(56, 161, 105, 0.1);
+      color: $success-green;
+      border: 1px solid rgba(56, 161, 105, 0.2);
+    }
+
+    &.disconnected {
+      background-color: rgba(229, 62, 62, 0.1);
+      color: $error-red;
+      border: 1px solid rgba(229, 62, 62, 0.2);
+    }
+
+    .models-info {
+      margin-top: 4px;
+      font-size: 11px;
+      opacity: 0.8;
+    }
+  }
+}
+
+// Main content area
+.main-content {
+  flex: 1;
+  padding: 20px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+// Translation panel
+.translation-panel {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  overflow: hidden;
+}
+
+// Controls row
+.controls-row {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  flex-wrap: wrap;
+  background: rgba(255, 255, 255, 0.9);
+  padding: 12px 16px;
+  border-radius: 12px;
+  backdrop-filter: blur(10px);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+
+  .auto-translate-toggle {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    cursor: pointer;
+
+    input[type="checkbox"] {
+      transform: scale(1.1);
+    }
+
+    span {
+      font-weight: 500;
+      font-size: 14px;
+    }
+  }
+
+  .control-select {
+    padding: 6px 10px;
+    border-radius: 8px;
+    border: 1px solid rgba(0, 0, 0, 0.1);
+    background-color: rgba(255, 255, 255, 0.8);
+    font-size: 13px;
+
+    &.model-select {
+      &.llama-model {
+        background-color: rgba(56, 161, 105, 0.1);
+      }
+    }
+  }
+
+  .swap-button {
+    padding: 6px 10px;
+    border-radius: 8px;
+    border: 1px solid rgba(0, 0, 0, 0.1);
+    background-color: rgba(255, 255, 255, 0.8);
+    cursor: pointer;
+    font-size: 14px;
+  }
+
+  .translation-status {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    color: $primary-blue;
+    font-size: 13px;
+    font-weight: 500;
+
+    .spinner {
+      animation: spin 1s linear infinite;
+    }
+  }
+}
+
+// Translation areas grid
+.translation-areas {
+  flex: 1;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  min-height: 0; // Important for flex children with overflow
+}
+
+// Translation panel (input/output)
+.translation-area {
+  background: rgba(255, 255, 255, 0.9);
+  border-radius: 12px;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  backdrop-filter: blur(10px);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+
+  .area-title {
+    margin: 0 0 12px 0;
+    font-size: 16px;
+    font-weight: 600;
+    color: $text-dark;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+
+    .status-badge {
+      font-size: 12px;
+      
+      &.auto {
+        color: $primary-blue;
+      }
+      
+      &.success {
+        color: $success-green;
+      }
+    }
+  }
+
+  .area-input {
+    flex: 1;
+    width: 96%;
+    padding: 12px;
+    border-radius: 8px;
+    border: 2px solid rgba(0, 0, 0, 0.1);
+    font-size: 14px;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Roboto", sans-serif;
+    resize: none;
+    outline: none;
+    background-color: rgba(255, 255, 255, 0.5);
+    transition: border-color 0.2s ease;
+
+    &.translating {
+      border-color: $primary-blue;
+    }
+  }
+
+  .area-output {
+    flex: 1;
+    width: 96%;
+    padding: 12px;
+    border-radius: 8px;
+    border: 2px solid rgba(0, 0, 0, 0.1);
+    background-color: rgba(248, 250, 252, 0.8);
+    font-size: 14px;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Roboto", sans-serif;
+    overflow-y: auto;
+    white-space: pre-wrap;
+    display: flex;
+    align-items: flex-start;
+    justify-content: flex-start;
+
+    &.empty {
+      align-items: center;
+      justify-content: center;
+    }
+
+    .placeholder {
+      color: $text-gray;
+      font-style: italic;
+      text-align: center;
+
+      .placeholder-icon {
+        margin-bottom: 8px;
+        font-size: 20px;
+      }
+    }
+
+    .translating-indicator {
+      color: $primary-blue;
+      font-style: italic;
+      text-align: center;
+
+      .spinner {
+        margin-bottom: 8px;
+        font-size: 20px;
+        animation: spin 1s linear infinite;
+      }
+    }
+  }
+}
+
+// Action buttons
+.action-buttons {
+  display: flex;
+  gap: 12px;
+  justify-content: center;
+  align-items: center;
+
+  .btn {
+    padding: 12px 24px;
+    border-radius: 10px;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    border: none;
+
+    &.btn-primary {
+      background: $primary-gradient;
+      color: white;
+      font-weight: 600;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+
+      &:disabled {
+        background: #9ca3af;
+        cursor: not-allowed;
+        transform: scale(0.95);
+      }
+
+      &:not(:disabled):hover {
+        transform: translateY(-1px);
+        box-shadow: 0 6px 20px rgba(0, 0, 0, 0.2);
+      }
+    }
+
+    &.btn-secondary {
+      border: 2px solid rgba(255, 255, 255, 0.3);
+      background: rgba(255, 255, 255, 0.9);
+      color: $text-dark;
+      backdrop-filter: blur(10px);
+
+      &:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+      }
+    }
+
+    &.btn-danger {
+      border: 2px solid rgba(239, 68, 68, 0.3);
+      background: rgba(255, 255, 255, 0.9);
+      color: #dc2626;
+      backdrop-filter: blur(10px);
+    }
+  }
+}
+
+// Status messages
+.status-message {
+  padding: 12px 16px;
+  border-radius: 10px;
+  text-align: center;
+  font-size: 14px;
+  font-weight: 500;
+  backdrop-filter: blur(10px);
+
+  &.error {
+    background: rgba(239, 68, 68, 0.1);
+    border: 1px solid rgba(239, 68, 68, 0.2);
+    color: #dc2626;
+  }
+
+  &.success {
+    background: rgba(56, 161, 105, 0.1);
+    border: 1px solid rgba(56, 161, 105, 0.2);
+    color: $success-green;
+  }
+}
+
+// Responsive design
+@media (max-width: 768px) {
+  .translation-areas {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+
+  .controls-row {
+    padding: 10px 12px;
+    gap: 8px;
+  }
+
+  .main-content {
+    padding: 15px;
+  }
+}

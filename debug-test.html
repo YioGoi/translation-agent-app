@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Translation Memory Debug Test</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 20px;
+            background: #f5f5f5;
+        }
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        h1 {
+            color: #333;
+            text-align: center;
+        }
+        .test-section {
+            margin: 20px 0;
+            padding: 15px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+        }
+        button {
+            background: #007ACC;
+            color: white;
+            border: none;
+            padding: 10px 15px;
+            border-radius: 5px;
+            cursor: pointer;
+            margin: 5px;
+        }
+        button:hover {
+            background: #005999;
+        }
+        .output {
+            background: #f8f8f8;
+            border: 1px solid #ddd;
+            padding: 10px;
+            margin: 10px 0;
+            border-radius: 5px;
+            white-space: pre-wrap;
+            font-family: 'Courier New', monospace;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+        input[type="text"] {
+            width: 200px;
+            padding: 8px;
+            margin: 5px;
+            border: 1px solid #ddd;
+            border-radius: 3px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🧪 Translation Memory Debug Test</h1>
+        
+        <div class="test-section">
+            <h3>🔍 Weight System Debug</h3>
+            <input type="text" id="searchText" placeholder="derinlemesine" value="derinlemesine">
+            <button onclick="debugWeightSystem()">Debug Weight System</button>
+            <div id="weightOutput" class="output">Click "Debug Weight System" to test...</div>
+        </div>
+
+        <div class="test-section">
+            <h3>📊 Memory Statistics</h3>
+            <button onclick="getStats()">Get Basic Stats</button>
+            <button onclick="getDetailedStats()">Get Detailed Stats</button>
+            <div id="statsOutput" class="output">Click a stats button to see results...</div>
+        </div>
+
+        <div class="test-section">
+            <h3>🧹 Test Data Management</h3>
+            <button onclick="clearTestData()">Clear Test Data</button>
+            <button onclick="generateTestData()">Re-generate Test Data</button>
+            <div id="testDataOutput" class="output">Click a button to manage test data...</div>
+        </div>
+
+        <div class="test-section">
+            <h3>📝 Live Logging</h3>
+            <button onclick="clearLogs()">Clear Logs</button>
+            <div id="liveLog" class="output">Logs will appear here...</div>
+        </div>
+    </div>
+
+    <script>
+        // Check if electronAPI is available
+        if (!window.electronAPI) {
+            document.body.innerHTML = '<div class="container"><h1>❌ Error</h1><p>This page must be opened in the Electron app.</p></div>';
+        }
+
+        async function debugWeightSystem() {
+            const searchText = document.getElementById('searchText').value;
+            const output = document.getElementById('weightOutput');
+            
+            try {
+                output.textContent = '🔄 Running weight system debug...';
+                const result = await window.electronAPI.debugWeightSystem(searchText);
+                output.textContent = JSON.stringify(result, null, 2);
+                logAction(`Weight debug for "${searchText}": ${JSON.stringify(result)}`);
+            } catch (error) {
+                output.textContent = `❌ Error: ${error.message}`;
+                logAction(`Error in weight debug: ${error.message}`);
+            }
+        }
+
+        async function getStats() {
+            const output = document.getElementById('statsOutput');
+            
+            try {
+                output.textContent = '🔄 Loading basic stats...';
+                const result = await window.electronAPI.getTranslationMemoryStats();
+                output.textContent = JSON.stringify(result, null, 2);
+                logAction(`Basic stats loaded: ${JSON.stringify(result)}`);
+            } catch (error) {
+                output.textContent = `❌ Error: ${error.message}`;
+                logAction(`Error in basic stats: ${error.message}`);
+            }
+        }
+
+        async function getDetailedStats() {
+            const output = document.getElementById('statsOutput');
+            
+            try {
+                output.textContent = '🔄 Loading detailed stats...';
+                const result = await window.electronAPI.getDetailedMemoryStats();
+                output.textContent = JSON.stringify(result, null, 2);
+                logAction(`Detailed stats loaded: ${JSON.stringify(result)}`);
+            } catch (error) {
+                output.textContent = `❌ Error: ${error.message}`;
+                logAction(`Error in detailed stats: ${error.message}`);
+            }
+        }
+
+        async function clearTestData() {
+            const output = document.getElementById('testDataOutput');
+            
+            try {
+                output.textContent = '🔄 Clearing test data...';
+                const result = await window.electronAPI.clearTestData();
+                output.textContent = result ? '✅ Test data cleared successfully' : '❌ Failed to clear test data';
+                logAction(`Test data clear result: ${result}`);
+            } catch (error) {
+                output.textContent = `❌ Error: ${error.message}`;
+                logAction(`Error clearing test data: ${error.message}`);
+            }
+        }
+
+        async function generateTestData() {
+            const output = document.getElementById('testDataOutput');
+            
+            try {
+                output.textContent = '🔄 Re-generating test data...';
+                // First clear, then the system will auto-generate on next operation
+                await window.electronAPI.clearTestData();
+                const stats = await window.electronAPI.getDetailedMemoryStats();
+                output.textContent = '✅ Test data will be regenerated on next operation\n\n' + JSON.stringify(stats, null, 2);
+                logAction('Test data regeneration initiated');
+            } catch (error) {
+                output.textContent = `❌ Error: ${error.message}`;
+                logAction(`Error regenerating test data: ${error.message}`);
+            }
+        }
+
+        function clearLogs() {
+            document.getElementById('liveLog').textContent = 'Logs cleared.';
+        }
+
+        function logAction(message) {
+            const logDiv = document.getElementById('liveLog');
+            const timestamp = new Date().toLocaleTimeString();
+            logDiv.textContent += `[${timestamp}] ${message}\n`;
+            logDiv.scrollTop = logDiv.scrollHeight;
+        }
+
+        // Auto-load initial stats
+        window.addEventListener('load', () => {
+            logAction('Debug test page loaded');
+            getDetailedStats();
+        });
+    </script>
+</body>
+</html>
